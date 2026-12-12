@@ -141,3 +141,161 @@ def tampilkan_barang(data_barang):
         )
 
     print("=" * 50)
+
+# ==================================================
+#  MENAMBAH BARANG ATAU STOK
+# ==================================================
+
+def tambah_barang(data_barang):
+    """
+    Menambahkan barang baru atau menambah stok barang lama.
+
+    Parameter:
+        data_barang (dict): Data barang toko.
+
+    Return:
+        bool: True jika berhasil, False jika gagal.
+
+    Prasyarat:
+        Kode barang tidak boleh kosong.
+        Harga harus lebih dari nol.
+        Jumlah stok tidak boleh negatif.
+    """
+    print("\n========== TAMBAH BARANG ==========")
+
+    kode = input("Masukkan kode barang: ").strip().upper()
+
+    if not kode or "|" in kode:
+        print("Kode barang tidak valid.")
+        return False
+
+    if kode in data_barang:
+        print("Barang sudah tersedia.")
+        print("Nama barang:", data_barang[kode]["nama"])
+
+        jumlah = input("Masukkan tambahan stok: ").strip()
+
+        if not jumlah.isdigit() or int(jumlah) <= 0:
+            print("Jumlah stok harus berupa angka positif.")
+            return False
+
+        data_barang[kode]["stok"] += int(jumlah)
+
+    else:
+        nama = input("Masukkan nama barang: ").strip()
+
+        if not nama or "|" in nama:
+            print("Nama barang tidak valid.")
+            return False
+
+        harga_input = input("Masukkan harga barang: ").strip()
+        stok_input = input("Masukkan jumlah stok: ").strip()
+
+        if not harga_input.isdigit() or not stok_input.isdigit():
+            print("Harga dan stok harus berupa angka.")
+            return False
+
+        harga = int(harga_input)
+        stok = int(stok_input)
+
+        if harga <= 0 or stok <= 0:
+            print("Harga dan stok harus lebih dari nol.")
+            return False
+
+        data_barang[kode] = {
+            "nama": nama,
+            "harga": harga,
+            "stok": stok
+        }
+
+    if simpan_barang(data_barang):
+        print("Barang berhasil ditambahkan atau diperbarui.")
+        return True
+
+    return False
+
+
+# ==================================================
+#  MENGHITUNG DISKON
+# ==================================================
+
+def hitung_diskon(total):
+    """
+    Menghitung diskon berdasarkan total belanja.
+
+    Parameter:
+        total (int): Total belanja sebelum diskon.
+
+    Return:
+        int: Jumlah potongan harga.
+
+    Prasyarat:
+        Total belanja harus berupa angka nonnegatif.
+    """
+    if not isinstance(total, int) or total < 0:
+        raise ValueError("Total belanja tidak valid.")
+
+    if total >= 100000:
+        diskon = total * 10 // 100
+
+    elif total >= 50000:
+        diskon = total * 5 // 100
+
+    else:
+        diskon = 0
+
+    return diskon
+
+
+# ==================================================
+#  MEMBUAT STRUK
+# ==================================================
+
+def buat_struk(transaksi):
+    """
+    Membuat teks struk berdasarkan data transaksi.
+
+    Parameter:
+        transaksi (dict): Informasi pembelian pelanggan.
+
+    Return:
+        str: Isi struk pembelian.
+
+    Prasyarat:
+        Transaksi memiliki daftar barang, subtotal,
+        diskon, dan total pembayaran.
+    """
+    garis = "=" * 45
+
+    struk = [
+        garis,
+        "             TOKO MAJU JAYA",
+        "              STRUK BELANJA",
+        garis,
+        f"No. Transaksi : {transaksi['nomor']}",
+        f"Tanggal       : {transaksi['tanggal']}",
+        garis,
+        "Daftar Pembelian:"
+    ]
+
+    for barang in transaksi["barang"]:
+        struk.append(
+            f"{barang['nama']} x{barang['jumlah']}"
+        )
+        struk.append(
+            f"  Rp{barang['subtotal']:,}"
+        )
+
+    struk.extend([
+        garis,
+        f"Subtotal      : Rp{transaksi['subtotal']:,}",
+        f"Diskon        : Rp{transaksi['diskon']:,}",
+        garis,
+        f"TOTAL BAYAR   : Rp{transaksi['total']:,}",
+        garis,
+        "       Terima kasih telah berbelanja!",
+        garis
+    ])
+
+    return "\n".join(struk)
+
